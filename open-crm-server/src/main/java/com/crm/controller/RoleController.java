@@ -80,13 +80,43 @@ public class RoleController {
 
     @PostMapping("/menu")
     public Result<Void> updateRoleMenus(@RequestBody Map<String, Object> params) {
-        Long roleId = (Long) params.get("roleId");
-        List<Long> menuIds = (List<Long>) params.get("menuIds");
-        
-        boolean updated = roleService.updateRoleMenus(roleId, menuIds);
-        if (updated) {
-            return Result.success();
+        try {
+            // 处理roleId的类型转换
+            Object roleIdObj = params.get("roleId");
+            Long roleId = null;
+            if (roleIdObj instanceof Integer) {
+                roleId = ((Integer) roleIdObj).longValue();
+            } else if (roleIdObj instanceof Long) {
+                roleId = (Long) roleIdObj;
+            }
+            
+            // 处理menuIds的类型转换
+            List<Long> menuIds = new java.util.ArrayList<>();
+            Object menuIdsObj = params.get("menuIds");
+            if (menuIdsObj instanceof List) {
+                for (Object item : (List<?>) menuIdsObj) {
+                    if (item instanceof Integer) {
+                        menuIds.add(((Integer) item).longValue());
+                    } else if (item instanceof Long) {
+                        menuIds.add((Long) item);
+                    } else if (item instanceof String) {
+                        try {
+                            menuIds.add(Long.parseLong((String) item));
+                        } catch (NumberFormatException e) {
+                            // 忽略无效的ID
+                        }
+                    }
+                }
+            }
+            
+            boolean updated = roleService.updateRoleMenus(roleId, menuIds);
+            if (updated) {
+                return Result.success();
+            }
+            return Result.error("更新权限失败");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error("更新权限失败: " + e.getMessage());
         }
-        return Result.error("更新权限失败");
     }
 }
