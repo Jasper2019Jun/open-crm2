@@ -93,7 +93,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         
         // 新增关联
         if (menuIds != null && !menuIds.isEmpty()) {
-            List<RoleMenu> roleMenus = menuIds.stream()
+            // 去重处理，避免重复插入
+            List<Long> uniqueMenuIds = menuIds.stream().distinct().collect(Collectors.toList());
+            
+            List<RoleMenu> roleMenus = uniqueMenuIds.stream()
                 .map(menuId -> {
                     RoleMenu roleMenu = new RoleMenu();
                     roleMenu.setRoleId(roleId);
