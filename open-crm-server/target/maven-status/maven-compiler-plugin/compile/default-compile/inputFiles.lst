@@ -12,6 +12,7 @@
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/config/MyMetaObjectHandler.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/mapper/MenuMapper.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/service/MenuService.java
+/Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/controller/MenuController.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/util/Result.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/CrmApplication.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/security/SecurityConfig.java

@@ -12,6 +12,7 @@ com/crm/config/GlobalExceptionHandler.class
 com/crm/mapper/MenuMapper.class
 com/crm/config/MyMetaObjectHandler.class
 com/crm/service/impl/UserServiceImpl.class
+com/crm/controller/MenuController.class
 com/crm/service/impl/MenuServiceImpl.class
 com/crm/security/JwtAuthenticationFilter.class
 com/crm/service/impl/RoleServiceImpl.class
