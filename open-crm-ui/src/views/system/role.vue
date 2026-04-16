@@ -242,7 +242,8 @@ const handlePermission = async (record) => {
   try {
     // 加载菜单树
     const menuRes = await menuApi.getMenuTree()
-    menuTree.value = menuRes.data
+    // 转换为树组件需要的格式
+    menuTree.value = convertMenuToTreeData(menuRes.data)
     // 加载角色已有权限
     const roleMenuRes = await roleApi.getRoleMenuIds(record.id)
     checkedMenuIds.value = roleMenuRes.data
@@ -264,6 +265,27 @@ const handlePermissionSubmit = async () => {
   } catch (error) {
     message.error('权限配置失败')
   }
+}
+
+// 转换菜单数据为树组件格式
+const convertMenuToTreeData = (menus) => {
+  if (!menus || menus.length === 0) {
+    return []
+  }
+  
+  return menus.map(menu => {
+    const treeNode = {
+      title: menu.menuName,
+      key: menu.id.toString(),
+      id: menu.id
+    }
+    
+    if (menu.children && menu.children.length > 0) {
+      treeNode.children = convertMenuToTreeData(menu.children)
+    }
+    
+    return treeNode
+  })
 }
 
 // 初始化
