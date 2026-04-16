@@ -1,6 +1,7 @@
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/dto/MenuDTO.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/entity/Menu.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/controller/AuthController.java
+/Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/config/MyBatisPlusConfig.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/entity/Role.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/mapper/UserRoleMapper.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/util/JwtUtil.java
@@ -16,11 +17,14 @@
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/security/SecurityConfig.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/mapper/UserMapper.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/entity/User.java
+/Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/service/impl/RoleServiceImpl.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/entity/RoleMenu.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/entity/UserRole.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/service/impl/MenuServiceImpl.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/service/UserService.java
+/Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/service/RoleService.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/service/impl/UserServiceImpl.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/dto/UserInfoDTO.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/mapper/RoleMenuMapper.java
 /Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/mapper/RoleMapper.java
+/Users/stenio/work/open-crm/open-crm-server/src/main/java/com/crm/controller/RoleController.java

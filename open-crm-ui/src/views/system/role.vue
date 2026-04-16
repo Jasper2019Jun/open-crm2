@@ -4,14 +4,25 @@
       <template #title>角色管理</template>
       <template #extra>
         <a-space>
-          <a-input-search v-model:value="searchText" placeholder="搜索角色名称" style="width: 200px" />
+          <a-input-search 
+            v-model:value="searchForm.roleName" 
+            placeholder="搜索角色名称" 
+            style="width: 200px"
+            @search="handleSearch"
+          />
           <a-button type="primary" @click="handleAdd">
             <PlusOutlined />
             新增角色
           </a-button>
         </a-space>
       </template>
-      <a-table :columns="columns" :data-source="data" :pagination="pagination" row-key="id">
+      <a-table 
+        :columns="columns" 
+        :data-source="data" 
+        :pagination="pagination" 
+        row-key="id"
+        :loading="loading"
+      >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'action'">
             <a-space>
@@ -32,22 +43,79 @@
         </template>
       </a-table>
     </a-card>
+
+    <!-- 新增/编辑角色模态框 -->
+    <a-modal
+      v-model:open="roleModalVisible"
+      :title="roleModalTitle"
+      @ok="handleRoleSubmit"
+      @cancel="roleModalVisible = false"
+    >
+      <a-form
+        ref="roleFormRef"
+        :model="roleForm"
+        :rules="roleFormRules"
+      >
+        <a-form-item name="roleName" label="角色名称">
+          <a-input v-model:value="roleForm.roleName" placeholder="请输入角色名称" />
+        </a-form-item>
+        <a-form-item name="roleCode" label="角色编码">
+          <a-input v-model:value="roleForm.roleCode" placeholder="请输入角色编码" />
+        </a-form-item>
+        <a-form-item name="description" label="描述">
+          <a-textarea v-model:value="roleForm.description" placeholder="请输入角色描述" rows="3" />
+        </a-form-item>
+        <a-form-item name="status" label="状态">
+          <a-radio-group v-model:value="roleForm.status">
+            <a-radio-button :value="1">正常</a-radio-button>
+            <a-radio-button :value="0">禁用</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 权限配置模态框 -->
+    <a-modal
+      v-model:open="permissionModalVisible"
+      title="权限配置"
+      width="800px"
+      @ok="handlePermissionSubmit"
+      @cancel="permissionModalVisible = false"
+    >
+      <a-tree
+        v-model:checkedKeys="checkedMenuIds"
+        :tree-data="menuTree"
+        checkable
+        :check-strictly="false"
+        :default-expand-all="true"
+      />
+    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { message } from 'ant-design-vue'
+import { message, notification } from 'ant-design-vue'
+import * as roleApi from '@/api/role'
+import * as menuApi from '@/api/menu'
 
-const searchText = ref('')
+const searchForm = reactive({
+  roleName: ''
+})
 
+const loading = ref(false)
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 5,
+  total: 0,
   showSizeChanger: true,
-  showTotal: (total) => `共 ${total} 条`
+  showTotal: (total) => `共 ${total} 条`,
+  onChange: (page, pageSize) => {
+    pagination.value.current = page
+    pagination.value.pageSize = pageSize
+    loadRoles()
+  }
 })
 
 const columns = [
@@ -60,54 +128,146 @@ const columns = [
   { title: '操作', key: 'action', width: 250 }
 ]
 
-const data = [
-  { 
-    id: 1, 
-    roleName: '超级管理员', 
-    roleCode: 'SUPER_ADMIN', 
-    description: '拥有系统所有权限', 
-    status: 1, 
-    createTime: '2024-01-01 00:00:00' 
-  },
-  { 
-    id: 2, 
-    roleName: '普通用户', 
-    roleCode: 'USER', 
-    description: '普通用户权限', 
-    status: 1, 
-    createTime: '2024-01-01 00:00:00' 
-  },
-  { 
-    id: 3, 
-    roleName: '销售经理', 
-    roleCode: 'SALES_MANAGER', 
-    description: '销售部门经理权限', 
-    status: 1, 
-    createTime: '2024-01-05 10:00:00' 
-  },
-  { 
-    id: 4, 
-    roleName: '客服专员', 
-    roleCode: 'CUSTOMER_SERVICE', 
-    description: '客户服务人员权限', 
-    status: 1, 
-    createTime: '2024-01-08 14:00:00' 
+const data = ref([])
+
+// 模态框相关
+const roleModalVisible = ref(false)
+const roleModalTitle = ref('新增角色')
+const roleFormRef = ref(null)
+const roleForm = reactive({
+  id: null,
+  roleName: '',
+  roleCode: '',
+  description: '',
+  status: 1
+})
+
+const roleFormRules = {
+  roleName: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
+  roleCode: [{ required: true, message: '请输入角色编码', trigger: 'blur' }]
+}
+
+// 权限配置相关
+const permissionModalVisible = ref(false)
+const currentRoleId = ref(null)
+const checkedMenuIds = ref([])
+const menuTree = ref([])
+
+// 加载角色列表
+const loadRoles = async () => {
+  loading.value = true
+  try {
+    const params = {
+      page: pagination.value.current,
+      size: pagination.value.pageSize,
+      roleName: searchForm.roleName
+    }
+    const res = await roleApi.getRolePage(params)
+    data.value = res.data.records
+    pagination.value.total = res.data.total
+  } catch (error) {
+    message.error('加载角色列表失败')
+  } finally {
+    loading.value = false
   }
-]
+}
 
+// 搜索
+const handleSearch = () => {
+  pagination.value.current = 1
+  loadRoles()
+}
+
+// 新增角色
 const handleAdd = () => {
-  message.info('新增角色功能')
+  roleForm.id = null
+  roleForm.roleName = ''
+  roleForm.roleCode = ''
+  roleForm.description = ''
+  roleForm.status = 1
+  roleModalTitle.value = '新增角色'
+  roleModalVisible.value = true
 }
 
-const handleEdit = (record) => {
-  message.info(`编辑角色: ${record.roleName}`)
+// 编辑角色
+const handleEdit = async (record) => {
+  try {
+    const res = await roleApi.getRoleInfo(record.id)
+    Object.assign(roleForm, res.data)
+    roleModalTitle.value = '编辑角色'
+    roleModalVisible.value = true
+  } catch (error) {
+    message.error('获取角色信息失败')
+  }
 }
 
-const handlePermission = (record) => {
-  message.info(`配置权限: ${record.roleName}`)
+// 提交角色表单
+const handleRoleSubmit = async () => {
+  await roleFormRef.value.validate()
+  loading.value = true
+  try {
+    if (roleForm.id) {
+      await roleApi.updateRole(roleForm)
+      message.success('角色更新成功')
+    } else {
+      await roleApi.saveRole(roleForm)
+      message.success('角色创建成功')
+    }
+    roleModalVisible.value = false
+    loadRoles()
+  } catch (error) {
+    message.error('操作失败')
+  } finally {
+    loading.value = false
+  }
 }
 
-const handleDelete = (record) => {
-  message.success(`已删除角色: ${record.roleName}`)
+// 删除角色
+const handleDelete = async (record) => {
+  loading.value = true
+  try {
+    await roleApi.deleteRole(record.id)
+    message.success('角色删除成功')
+    loadRoles()
+  } catch (error) {
+    message.error('删除失败')
+  } finally {
+    loading.value = false
+  }
 }
+
+// 权限配置
+const handlePermission = async (record) => {
+  currentRoleId.value = record.id
+  try {
+    // 加载菜单树
+    const menuRes = await menuApi.getMenuTree()
+    menuTree.value = menuRes.data
+    // 加载角色已有权限
+    const roleMenuRes = await roleApi.getRoleMenuIds(record.id)
+    checkedMenuIds.value = roleMenuRes.data
+    permissionModalVisible.value = true
+  } catch (error) {
+    message.error('加载权限信息失败')
+  }
+}
+
+// 提交权限配置
+const handlePermissionSubmit = async () => {
+  try {
+    await roleApi.updateRoleMenus({
+      roleId: currentRoleId.value,
+      menuIds: checkedMenuIds.value
+    })
+    message.success('权限配置成功')
+    permissionModalVisible.value = false
+  } catch (error) {
+    message.error('权限配置失败')
+  }
+}
+
+// 初始化
+onMounted(() => {
+  loadRoles()
+})
 </script>
